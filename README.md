@@ -3,26 +3,34 @@
   <p align="center">
     <strong>Claude Code expert na .NET vývoj.</strong>
     <br />
-    47 skills &bull; 10 specializovaných agentů &bull; 15 slash příkazů &bull; 10 pravidel &bull; 5 šablon projektů &bull; 15 MCP nástrojů &bull; 7 hooků
+    48 skills &bull; 10 specializovaných agentů &bull; 16 slash příkazů &bull; 10 pravidel &bull; 6 šablon projektů &bull; 20 MCP nástrojů &bull; automatizační hooky
     <br />
     Vytvořeno pro .NET 10 / C# 14. S povědomím o architektuře. Efektivní na tokeny.
   </p>
 </p>
 
 <p align="center">
+  <a href="https://codewithmukesh.com/blog/dotnet-claude-kit-guide/"><strong>📖 Kompletní průvodce</strong></a> &bull;
   <a href="#instalace">Instalace</a> &bull;
-  <a href="#rychlý-start">Rychlý start</a> &bull;
   <a href="#čím-je-to-10x-lepší">10x funkce</a> &bull;
   <a href="#slash-příkazy-16">Příkazy</a> &bull;
-  <a href="#skills-47">Skills</a> &bull;
+  <a href="#knowledge-skills-31">Skills</a> &bull;
   <a href="#agenti-10">Agenti</a> &bull;
   <a href="#pravidla-10">Pravidla</a> &bull;
-  <a href="#šablony-5">Šablony</a> &bull;
+  <a href="#šablony-6">Šablony</a> &bull;
   <a href="#roslyn-mcp-server">MCP Server</a> &bull;
-  <a href="#přispívání">Přispívání</a>
+  <a href="#dokumentace">Dokumentace</a>
 </p>
 
 ---
+
+> ### 📖 Jste tu poprvé? Začněte průvodcem
+>
+> **[How I Use dotnet-claude-kit: Making Claude Code Write Senior-Level .NET →](https://codewithmukesh.com/blog/dotnet-claude-kit-guide/)**
+>
+> Kompletní návod: instalace a aktualizace pluginu, co se stane při první relaci, každodenní workflow vývoje funkcí, jak Roslyn MCP server šetří tokeny, které příkazy udržují kódovou základnu zdravou, plus FAQ a řešení problémů.
+>
+> *Toto README je referenční příručka. Průvodce ukazuje, jak kit skutečně používat.*
 
 ## Problém
 
@@ -46,17 +54,22 @@ Vrstva znalostí a akcí mezi Claude Code a .NET projektem. Stačí jediný `CLA
 
 ## Čím je to 10x lepší
 
-Nástroj přidává **akční vrstvu** nad znalostní vrstvu — Claude nejen zná správné vzory, ale aktivně je aplikuje:
+Nástroj přidává **akční vrstvu** nad znalostní vrstvu — Claude nejen zná správné vzory, ale aktivně je aplikuje a vynucuje:
 
 | Schopnost | Co dělá |
 |-----------|---------|
-| **Scaffolding** | Jeden příkaz → kompletní funkce s Result patternem, validací (FluentValidation + propojení filtrů), OpenAPI metadaty, stránkováním, CancellationToken a testy. Vynucený 9bodový checklist. Všechny 4 architektury. |
-| **Interaktivní nastavení** | Řízená inicializace projektu: dotazník architektury → výběr tech stacku → vygenerování přizpůsobeného `CLAUDE.md`. |
+| **Chirurgická analýza kódu** | 20 MCP nástrojů poháněných Roslynem s garantovaně omezenými odpověďmi. `get_symbol_source` přečte JEDNO tělo metody místo celého souboru. `get_file_outline` ukáže, co v souboru je, ještě před čtením. Každý nástroj vracející seznam má strop s `TotalFound` — žádný nástroj nemůže vyčerpat kontextové okno. |
+| **Vynucování architektury** | `/arch-check` ověří, že kód stále odpovídá deklarované architektuře (VSA, Clean, DDD, Modular Monolith): směr závislostí, porušení vrstev, úniky modulů, cykly — s důkazy file:line a opravami. |
+| **Zdraví závislostí** | `/outdated` hlásí zastaralé balíčky, CVE a pasti komerčních licencí (MediatR 13+, MassTransit 9+, FluentAssertions 8+, AutoMapper 15+), než nevinný update-all změní vaši právní pozici. |
+| **Bezpečnostní mapování** | `get_endpoint_map` inventarizuje každou routu s jejím auth stavem (`authorized`/`anonymous`/`unmarked`) jedním tokenově levným voláním — `/security-scan` tam začíná každý auth audit. |
+| **DI rentgen** | `get_di_registrations` zmapuje každou registraci služby s lifetimes, detekcí duplicit a riziky captive dependencies (singleton držící scoped). |
+| **Agenti, kteří se učí** | Specializovaní agenti nesou `memory: project` — code reviewer, architekt a security auditor se učí vaše konvence napříč relacemi místo jejich znovuobjevování. Reviewer je nástrojově vynucený read-only; úklidový agent pracuje v izolovaném worktree. |
+| **Scaffolding** | Jeden příkaz → kompletní funkce s Result patternem, validací, OpenAPI metadaty, stránkováním, CancellationToken a testy. Vynucený 9bodový checklist. Všechny 4 architektury. |
 | **Kontrola zdraví** | Automatizovaná analýza kódové základny pomocí MCP nástrojů: sken anti-vzorů, diagnostika, detekce mrtvého kódu, pokrytí testy → hodnocení známkami. |
 | **PR Review** | Vícerozměrné code review: anti-vzory, diagnostika, změny API rozhraní, dopadový rozsah, soulad s architekturou, pokrytí testy. |
 | **Učení konvencí** | Detekuje vzory specifické pro projekt (pojmenování, struktura, modifikátory) a vynucuje je v novém kódu. Přizpůsobuje se vaší kódové základně. |
-| **Chytré nástroje** | 15 MCP nástrojů poháněných Roslynem včetně grafů závislostí, detekce kruhových závislostí, hledání mrtvého kódu a mapování pokrytí testy. |
-| **Aktivní hooky** | 6 hooků pro automatizovanou kvalitu: formátování při editaci, kontrola anti-vzorů při commitu, analýza výsledků testů, validace struktury. |
+| **Aktivní hooky** | Automatizované skripty kvality — formátování při editaci, ochrana před destruktivními příkazy, restore při změně .csproj — testované na Windows a Linuxu v CI. |
+| **Vždy aktuální** | Každé doporučení balíčku ověřené proti NuGet s varováním před licenčními pastmi a sledování .NET 11 preview, aby pokyny nezastarávaly. |
 
 ## Proč dotnet-claude-kit?
 
@@ -73,14 +86,18 @@ Nástroj přidává **akční vrstvu** nad znalostní vrstvu — Claude nejen zn
 
 ## Instalace
 
+> Dáváte přednost komentovanému návodu se screenshoty a řešením problémů? Přečtěte si **[kompletní průvodce instalací a používáním](https://codewithmukesh.com/blog/dotnet-claude-kit-guide/)**.
+
 ### Instalace pluginu (doporučeno)
 
-Nainstalujte jako Claude Code plugin — všech 47 skills, 10 agentů, 16 příkazů, 10 pravidel, hooky a MCP konfigurace se aktivují globálně:
+Nainstalujte jako Claude Code plugin — všech 48 skills (včetně 16 slash-command workflow), 10 agentů, hooky a MCP konfigurace se aktivují globálně. 10 pravidel je součástí tohoto repa — zkopírujte je do `.claude/rules/` svého projektu:
 
 ```bash
 # V terminálu — nainstalovat Roslyn MCP server
 dotnet tool install -g CWM.RoslynNavigator
 ```
+
+> **macOS/Linux**: Pokud server selže s hláškou „No .NET SDKs were found", nastavte `DOTNET_ROOT` na kořen instalace .NET (např. `/usr/local/share/dotnet`). Viz [průvodce řešením problémů MCP serveru](https://github.com/codewithmukesh/dotnet-claude-kit/blob/main/mcp/CWM.RoslynNavigator/README.md#troubleshooting).
 
 Poté uvnitř Claude Code relace:
 
@@ -121,7 +138,7 @@ Nahradit `[ProjectName]`, aktualizovat tech stack, vybrat architekturu.
 
 </details>
 
-Po spuštění Claude Code — 47 skills, 10 agentů, 16 příkazů, 10 pravidel a 15 MCP nástrojů se aktivuje automaticky.
+Po spuštění Claude Code — 48 skills, 10 agentů a 20 MCP nástrojů se aktivuje automaticky. Zkopírujte 10 pravidel do `.claude/rules/` svého projektu, aby byla vždy načtená.
 
 To je vše. Claude nyní píše .NET kód tak, jak by to dělal zkušený .NET inženýr.
 
@@ -211,30 +228,32 @@ public sealed class OrderEndpoints : IEndpointGroup
 
 ## Slash příkazy (16)
 
-Zkratkové workflow, které orchestrují skills a agenty. Zadejte příkaz a Claude se postará o zbytek.
+Zkratkové workflow, které orchestrují skills a agenty. Zadejte příkaz a Claude se postará o zbytek. Jsou to workflow skills — každá se nachází v `skills/<name>/SKILL.md`, automaticky registruje své `/name` a nese svou metodiku přímo v sobě (žádné samostatné znalostní dvojče k načtení).
 
-| Příkaz | Účel | Vyvolává |
-|--------|------|----------|
+| Příkaz | Účel | Spolupracuje s |
+|--------|------|----------------|
 | `/dotnet-init` | Nastavení projektu (existující nebo nový) — detekuje nebo scaffolduje, poté generuje CLAUDE.md | project-setup skill, dotnet-architect agent |
-| `/plan` | Plánování s povědomím o architektuře pro netriviální úlohy | architecture-advisor skill, dotnet-architect agent |
-| `/verify` | 7fázová verifikace: build → analyzátory → anti-vzory → testy → bezpečnost → formátování → diff | verification-loop skill |
+| `/spec` | Neúnavné dotazování, dokud se člověk + AI neshodnou na uložené specifikaci (`docs/specs/`) | navazuje /plan a /tdd |
+| `/plan` | Plánování s povědomím o architektuře — využívá schválené specifikace | architecture-advisor skill, dotnet-architect agent |
+| `/verify` | 7fázová verifikace: build → analyzátory → anti-vzory → testy → bezpečnost → formátování → diff | — |
 | `/tdd` | Red-green-refactor s xUnit + Testcontainers | testing skill, test-engineer agent |
-| `/scaffold` | Scaffolding funkcí s povědomím o architektuře (všechny 4 architektury) | scaffolding skill, dotnet-architect agent |
-| `/code-review` | Vícerozměrné code review poháněné MCP | code-review-workflow skill, code-reviewer agent |
-| `/build-fix` | Autonomní oprava build chyb (iterativní smyčka) | autonomous-loops skill, build-error-resolver agent |
-| `/checkpoint` | Uložení průběhu: commit + poznámka k předání | wrap-up-ritual skill |
-| `/security-scan` | OWASP + secrets + audit zranitelných závislostí | security-scan skill, security-auditor agent |
-| `/migrate` | Bezpečný EF Core migrační workflow | migration-workflow skill, ef-core-specialist agent |
-| `/health-check` | Hodnocení zdraví projektu písmennými známkami (A–F) | health-check skill, code-reviewer agent |
-| `/de-sloppify` | Systematický úklid: formátování → mrtvý kód → analyzátory → sealed | de-sloppify skill, refactor-cleaner agent |
-| `/wrap-up` | Rituál ukončení relace s poznámkou k předání | wrap-up-ritual skill |
-| `/instinct-status` | Zobrazení naučených instinktů se skóre spolehlivosti | instinct-system skill |
-| `/instinct-export` | Export instinktů do sdílitelného formátu | instinct-system skill |
-| `/instinct-import` | Import instinktů z jiného projektu | instinct-system skill |
+| `/scaffold` | Scaffolding funkcí s povědomím o architektuře (všechny 4 architektury, šablony pro každou architekturu) | dotnet-architect agent |
+| `/code-review` | Code review poháněné MCP, prioritizované podle blast radius | code-reviewer agent |
+| `/build-fix` | Omezené smyčky oprav buildu a testů s detekcí pokroku | build-error-resolver agent |
+| `/checkpoint` | Uložení uprostřed relace: commit + stručná poznámka k předání | — |
+| `/security-scan` | OWASP + secrets + audit zranitelných závislostí | security-auditor agent |
+| `/migrate` | Migrace EF Core schématu, verze .NET a NuGet balíčků s rollbackem | ef-core-specialist agent |
+| `/health-check` | Hodnocení zdraví projektu písmennými známkami (A–F) | code-reviewer agent |
+| `/de-sloppify` | Systematický úklid: formátování → mrtvý kód → analyzátory → sealed | refactor-cleaner agent |
+| `/wrap-up` | Životní cyklus předání relace: rituál ukončení + načtení na začátku relace | instinct-system skill |
+| `/outdated` | Zdraví závislostí: zastaralé balíčky, CVE a pasti komerčních licencí | get_nuget_packages MCP nástroj |
+| `/arch-check` | Soulad s architekturou: směr závislostí, porušení vrstev, úniky modulů | get_project_graph MCP nástroj |
+
+Operace s instinkty (status, export, import) jsou režimy dovednosti [instinct-system](skills/instinct-system/SKILL.md) — řekněte „show instincts", „export instincts" nebo „import instincts".
 
 ## Pravidla (10)
 
-Vždy načtené konvence, které se aplikují na každou interakci. Nulová konfigurace — jsou aktivní ihned po instalaci pluginu.
+Konvence na úrovni projektu, které se po načtení aplikují na každou interakci. Pravidla jsou součástí tohoto repa (a šablon) — zkopírujte je do `.claude/rules/` svého projektu, aby byla vždy načtená.
 
 | Pravidlo | Vynucuje |
 |----------|----------|
@@ -249,26 +268,23 @@ Vždy načtené konvence, které se aplikují na každou interakci. Nulová konf
 | [hooks](.claude/rules/hooks.md) | Automatické přijímání formátování, nikdy přeskakovat pre-commit hooky |
 | [packages](.claude/rules/packages.md) | Vždy používat nejnovější stabilní verze NuGet, nikdy se spoléhat na verze z trénovacích dat |
 
-## Skills (47)
+## Knowledge Skills (31)
 
-Soubory s referenčním kódem, které učí Claude osvědčené postupy .NET. Každý skill má méně než 400 řádků s konkrétními příklady kódu, anti-vzory (porovnání ŠPATNĚ/DOBŘE) a rozhodovacími průvodci.
+Soubory s referenčním kódem, které učí Claude osvědčené postupy .NET. Každý skill má méně než 400 řádků s konkrétními příklady kódu, anti-vzory (porovnání ŠPATNĚ/DOBŘE) a rozhodovacími průvodci. (Zbylých 16 ze 48 skills jsou workflow orchestrátory zdokumentované v sekci [Slash příkazy](#slash-příkazy-16).)
 
 | Kategorie | Skills | Co se Claude naučí |
 |-----------|--------|--------------------|
 | **Architektura** | [architecture-advisor](skills/architecture-advisor/SKILL.md), [vertical-slice](skills/vertical-slice/SKILL.md), [clean-architecture](skills/clean-architecture/SKILL.md), [ddd](skills/ddd/SKILL.md), [project-structure](skills/project-structure/SKILL.md) | Ptát se před doporučením. VSA pro CRUD, CA pro střední složitost, DDD pro bohaté domény, Modular Monolith pro bounded contexts. |
 | **Jádro jazyka** | [modern-csharp](skills/modern-csharp/SKILL.md) | Primární konstruktory, výrazy kolekcí, klíčové slovo `field`, records, pattern matching, spans |
-| **Web / API** | [minimal-api](skills/minimal-api/SKILL.md), [api-versioning](skills/api-versioning/SKILL.md), [authentication](skills/authentication/SKILL.md) | `MapGroup`, `TypedResults`, endpoint filtry, JWT/OIDC, Asp.Versioning |
+| **Web / API** | [minimal-api](skills/minimal-api/SKILL.md), [api-versioning](skills/api-versioning/SKILL.md), [authentication](skills/authentication/SKILL.md), [openapi](skills/openapi/SKILL.md), [scalar](skills/scalar/SKILL.md), [httpclient-factory](skills/httpclient-factory/SKILL.md), [k2-open-api](skills/k2-open-api/SKILL.md) | `MapGroup`, `TypedResults`, endpoint filtry, JWT/OIDC, Asp.Versioning, vestavěné OpenAPI, typované HTTP klienty, duální OpenAPI pro Nintex K2 |
 | **Data** | [ef-core](skills/ef-core/SKILL.md) | Žádné repository obaly. Kompilované dotazy, interceptory, `ExecuteUpdateAsync`, value convertery |
 | **Odolnost** | [error-handling](skills/error-handling/SKILL.md), [resilience](skills/resilience/SKILL.md), [caching](skills/caching/SKILL.md), [messaging](skills/messaging/SKILL.md) | Result pattern, Polly v8 pipelines, `HybridCache`, Wolverine/MassTransit, outbox, ságy |
-| **Pozorovatelnost** | [logging](skills/logging/SKILL.md) | Serilog strukturované logování, OpenTelemetry, korelační ID |
+| **Pozorovatelnost** | [logging](skills/logging/SKILL.md), [serilog](skills/serilog/SKILL.md), [opentelemetry](skills/opentelemetry/SKILL.md) | Health checks a korelační ID, Serilog strukturované logování, OpenTelemetry traces a metriky |
 | **Testování** | [testing](skills/testing/SKILL.md) | xUnit v3, `WebApplicationFactory`, `Testcontainers`, Verify snapshoty |
-| **DevOps** | [docker](skills/docker/SKILL.md), [ci-cd](skills/ci-cd/SKILL.md), [aspire](skills/aspire/SKILL.md) | Multi-stage buildy, GitHub Actions, .NET Aspire orchestrace |
+| **DevOps** | [docker](skills/docker/SKILL.md), [container-publish](skills/container-publish/SKILL.md), [ci-cd](skills/ci-cd/SKILL.md), [aspire](skills/aspire/SKILL.md) | Multi-stage buildy, SDK publishing bez Dockerfile, GitHub Actions, .NET Aspire orchestrace |
 | **Průřezové** | [dependency-injection](skills/dependency-injection/SKILL.md), [configuration](skills/configuration/SKILL.md) | Keyed services, Options pattern, správa tajemství |
-| **Workflow** | [workflow-mastery](skills/workflow-mastery/SKILL.md) | Paralelní worktrees, strategie plan mode, verifikační smyčky, auto-format hooky, nastavení oprávnění, vzory subagentů |
-| **Workflow a automatizace** | [scaffolding](skills/scaffolding/SKILL.md), [project-setup](skills/project-setup/SKILL.md), [code-review-workflow](skills/code-review-workflow/SKILL.md), [migration-workflow](skills/migration-workflow/SKILL.md), [convention-learner](skills/convention-learner/SKILL.md) | Scaffolding funkcí pro všechny architektury, interaktivní init projektu, MCP-řízené PR review, bezpečné migrační workflow, detekce a vynucování konvencí |
-| **Verifikace a kvalita** | [verification-loop](skills/verification-loop/SKILL.md), [de-sloppify](skills/de-sloppify/SKILL.md), [health-check](skills/health-check/SKILL.md), [security-scan](skills/security-scan/SKILL.md) | 7fázová verifikační pipeline, systematický úklid, hodnocení zdraví známkami, hloubkové bezpečnostní skenování |
-| **Inteligence a učení** | [instinct-system](skills/instinct-system/SKILL.md), [session-management](skills/session-management/SKILL.md), [autonomous-loops](skills/autonomous-loops/SKILL.md) | Učení vzorů se skóre spolehlivosti, kontinuita relací, ohraničené iterativní opravné smyčky |
-| **Meta a produktivita** | [self-correction-loop](skills/self-correction-loop/SKILL.md), [wrap-up-ritual](skills/wrap-up-ritual/SKILL.md), [context-discipline](skills/context-discipline/SKILL.md), [model-selection](skills/model-selection/SKILL.md), [80-20-review](skills/80-20-review/SKILL.md), [split-memory](skills/split-memory/SKILL.md), [learning-log](skills/learning-log/SKILL.md) | Sebezdokonalující zachycení korekcí, strukturované předávání relací, správa tokenového rozpočtu, strategický výběr modelu, zaměřené code review, modulární CLAUDE.md, dokumentace poznatků |
+| **Nastavení projektu** | [project-setup](skills/project-setup/SKILL.md), [convention-learner](skills/convention-learner/SKILL.md) | Scaffolding solution, detekce a vynucování konvencí |
+| **Workflow a učení** | [workflow-mastery](skills/workflow-mastery/SKILL.md), [instinct-system](skills/instinct-system/SKILL.md) | Paralelní worktrees, strategie plan mode, vzory subagentů, kontextová disciplína; instinkty se skóre spolehlivosti, zachycení korekcí, log objevů |
 
 ## Agenti (10)
 
@@ -287,7 +303,7 @@ Specializovaní agenti, na které Claude automaticky směruje dotazy. Každý ag
 | [build-error-resolver](agents/build-error-resolver.md) | „oprav build", „chyby buildu", „nekompiluje se" | Autonomní smyčka opravy buildu: parsování chyb → kategorizace → oprava → rebuild |
 | [refactor-cleaner](agents/refactor-cleaner.md) | „uklidit", „mrtvý kód", „de-sloppify" | Systematický úklid: odstranění mrtvého kódu, formátování, sealed, CancellationToken |
 
-## Šablony (5)
+## Šablony (6)
 
 Připravené `CLAUDE.md` soubory, které konfigurují Claude pro konkrétní typy projektů. Zkopírujte jeden soubor, nahraďte zástupné texty, hotovo.
 
@@ -296,6 +312,7 @@ Připravené `CLAUDE.md` soubory, které konfigurují Claude pro konkrétní typ
 | [web-api](templates/web-api/) | REST API, mikroservisy | Možnosti architektury (VSA/CA/DDD), minimal APIs, EF Core, testování |
 | [modular-monolith](templates/modular-monolith/) | Multi-modulové systémy | Hranice modulů, per-modul DbContext, Wolverine/MassTransit integrační události |
 | [blazor-app](templates/blazor-app/) | Blazor Server / WASM / Auto | Organizace komponent, strategie render mode, bUnit testování |
+| [blazor-ui](templates/blazor-ui/) | Blazor UI nad existujícím API | Režimy integrace prezentační vrstvy, sdílené kontrakty, typovaní klienti |
 | [worker-service](templates/worker-service/) | Background zpracování | Vzory BackgroundService, Wolverine/MassTransit consumery, správná cancellation |
 | [class-library](templates/class-library/) | NuGet balíčky, sdílené knihovny | Design veřejného API, XML dokumentace, sémantické verzování, SourceLink |
 
@@ -320,10 +337,15 @@ Tokenově efektivní navigace kódovou základnou přes sémantickou analýzu Ro
 | `detect_circular_dependencies` | Cykly na úrovni projektů a typů | Ruční trasování referencí |
 | `get_dependency_graph` | Vizualizace řetězce volání metod | Čtení více souborů a trasování |
 | `get_test_coverage_map` | Heuristické mapování pokrytí testy | Ruční hledání testových souborů |
+| `get_symbol_source` | Přesný zdroj JEDNOHO členu (omezený, se stropem) | Čtení celého souboru kvůli jedné metodě |
+| `get_file_outline` | Kostra typů/členů souboru, bez těl | Čtení souboru kvůli zjištění obsahu |
+| `get_nuget_packages` | Inventář PackageReference s podporou CPM | Ruční parsování csproj/props souborů |
+| `get_endpoint_map` | Inventář rout s auth stavem každého endpointu | Ruční grep Map*/controllerů |
+| `get_di_registrations` | DI mapa: lifetimes, duplicity, captive rizika | Čtení Program.cs a extension metod |
 
 MCP server se spouští automaticky přes `.mcp.json`. Není potřeba ruční nastavení.
 
-Viz [mcp/CWM.RoslynNavigator/README.md](mcp/CWM.RoslynNavigator/README.md) pro podrobnosti.
+Zdrojový kód serveru žije v upstream repozitáři — viz [CWM.RoslynNavigator README](https://github.com/codewithmukesh/dotnet-claude-kit/blob/main/mcp/CWM.RoslynNavigator/README.md) pro podrobnosti (tento fork instaluje server jako globální dotnet tool `CWM.RoslynNavigator`).
 
 ## Znalostní báze
 
@@ -335,21 +357,23 @@ Viz [mcp/CWM.RoslynNavigator/README.md](mcp/CWM.RoslynNavigator/README.md) pro p
 | [common-antipatterns](knowledge/common-antipatterns.md) | Vzory, které by Claude nikdy neměl generovat |
 | [package-recommendations](knowledge/package-recommendations.md) | Prověřené NuGet balíčky s odůvodněním a „kdy NEPOUŽÍVAT" |
 | [breaking-changes](knowledge/breaking-changes.md) | Úskalí migrace .NET |
+| [common-infrastructure](knowledge/common-infrastructure.md) | Implementace k okopírování: Result, ValidationFilter, IExceptionHandler, IEndpointGroup + MapEndpoints, stránkování |
+| [mediatr-to-mediator-migration](knowledge/mediatr-to-mediator-migration.md) | Průvodce migrací MediatR → Mediator (MIT, source-generated) krok za krokem |
 | [decisions/](knowledge/decisions/) | Záznamy rozhodnutí o architektuře vysvětlující každý výchozí stav |
 
-## Hooky (7)
+## Hooky a automatizační skripty (7)
 
-Automatizovaná integrace workflow:
+Tři Claude Code hooky běží automaticky (deklarované v `hooks/hooks.json`); zbytek jsou git pre-commit hooky a workflow utility — viz [hooks/README.md](hooks/README.md) pro nastavení:
 
-| Hook | Událost | Co dělá |
-|------|---------|---------|
-| `pre-bash-guard.sh` | PreToolUse (Bash) | Blokuje destruktivní git operace (force push, reset --hard), varuje u rizikových příkazů |
-| `pre-commit-format.sh` | Pre-commit | `dotnet format --verify-no-changes` zajišťuje konzistentní formátování |
-| `pre-commit-antipattern.sh` | Pre-commit | Detekuje DateTime.Now, async void, new HttpClient() ve stagovaných souborech |
-| `post-scaffold-restore.sh` | Post-file-edit (*.csproj) | `dotnet restore` po změnách projektového souboru |
-| `post-edit-format.sh` | Post-file-edit (*.cs) | Automatické formátování C# souborů po editaci |
-| `post-test-analyze.sh` | Post-test | Parsuje výsledky testů a výstupuje akční shrnutí |
-| `pre-build-validate.sh` | Pre-build | Validuje strukturu projektu (solution soubor, Directory.Build.props, testovací projekty) |
+| Skript | Druh | Co dělá |
+|--------|------|---------|
+| `pre-bash-guard.sh` | Claude Code hook — PreToolUse (Bash) | Blokuje destruktivní git operace (force push, reset --hard), varuje u rizikových příkazů |
+| `post-edit-format.sh` | Claude Code hook — PostToolUse (*.cs) | Automatické formátování C# souborů po editaci |
+| `post-scaffold-restore.sh` | Claude Code hook — PostToolUse (*.csproj) | `dotnet restore` po změnách projektového souboru |
+| `pre-commit-format.sh` | Git pre-commit (ruční instalace) | `dotnet format --verify-no-changes` zajišťuje konzistentní formátování |
+| `pre-commit-antipattern.sh` | Git pre-commit (ruční instalace) | Detekuje `async void`, sync-over-async, `new HttpClient()` a `DateTime.Now` v řádcích přidávaných commitem ([proč text, ne analyzátor](knowledge/decisions/006-three-tier-antipattern-detection.md)) |
+| `post-test-analyze.sh` | Utilita (pipe výstupu testů) | Parsuje výsledky testů a výstupuje akční shrnutí |
+| `pre-build-validate.sh` | Utilita (spustit před buildem) | Validuje strukturu projektu (solution soubor, Directory.Build.props, testovací projekty) |
 
 ## Výchozí hodnoty a rozhodnutí
 
@@ -373,19 +397,19 @@ dotnet-claude-kit/
 ├── CLAUDE.md                    # Instrukce pro vývoj TOHOTO repozitáře
 ├── AGENTS.md                    # Směrování a orchestrace agentů
 ├── agents/                      # 10 specializovaných agentů
-├── skills/                      # 47 skills
-├── commands/                    # 15 slash příkazů
+├── skills/                      # 48 skills (vč. 16 slash-command workflow)
 ├── .claude/rules/               # 10 vždy načtených pravidel
 ├── templates/                   # 5 připravených CLAUDE.md šablon
 ├── knowledge/                   # Živé referenční dokumenty + ADR
-├── mcp/CWM.RoslynNavigator/     # Roslyn MCP server (15 nástrojů)
 ├── mcp-configs/                 # Šablony konfigurace MCP serverů
-├── hooks/                       # 7 Claude Code hooků
+├── hooks/                       # Claude Code hooky + git hooky + utility
 ├── docs/                        # Zkrácené + podrobné průvodce
 ├── .mcp.json                    # Registrace MCP serveru
 ├── .claude-plugin/              # Manifesty pro plugin marketplace
 ├── .cursor/rules/               # Kompatibilita s Cursor IDE
 ├── .codex/                      # Kompatibilita s Codex CLI
+├── opencode.json                # OpenCode konfigurace (MCP + pravidla)
+├── .opencode/                   # Kompatibilita s OpenCode
 └── .github/workflows/           # CI validace
 ```
 
@@ -398,4 +422,22 @@ dotnet-claude-kit funguje s více nástroji pro AI kódování:
 | **Claude Code** | `.claude-plugin/plugin.json` | Plná integrace: skills, agenti, příkazy, pravidla, hooky, MCP |
 | **Cursor** | `.cursor/rules/dotnet-rules.md` | Konsolidovaná .NET pravidla pro Cursor IDE |
 | **Codex CLI** | `.codex/AGENTS.md` | Konfigurace agentů odkazující na skills a agenty |
+| **OpenCode** | `opencode.json` + `.opencode/AGENTS.md` | Roslyn MCP server, konsolidovaná pravidla a katalog agentů/skills |
 
+## Dokumentace
+
+| Průvodce | Pro koho | Obsah |
+|----------|----------|-------|
+| **[📖 How I Use dotnet-claude-kit](https://codewithmukesh.com/blog/dotnet-claude-kit-guide/)** | **Začněte zde** | **Instalace, aktualizace, první relace, každodenní workflow, úspory tokenů přes Roslyn MCP, příkazy pro zdraví kódu, FAQ, řešení problémů** |
+| [Shorthand Guide](docs/shorthand-guide.md) | Rychlá reference | Všechny příkazy, skills, agenti, hooky, MCP nástroje s křížovou maticí |
+| [Longform Guide](docs/longform-guide.md) | Hloubkový ponor | Workflow, optimalizace tokenů, autonomní vzory, řešení problémů |
+
+---
+
+<p align="center">
+  <strong>📖 Kompletní průvodce: <a href="https://codewithmukesh.com/blog/dotnet-claude-kit-guide/">How I Use dotnet-claude-kit</a></strong>
+</p>
+
+<p align="center">
+  Vytvořil <a href="https://codewithmukesh.com">Mukesh Murugan</a> &bull; Poháněno Claude Code &bull; Český fork: <a href="https://github.com/KindlMichal/dotnet-claude-kit">KindlMichal</a>
+</p>

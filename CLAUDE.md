@@ -50,7 +50,28 @@ description: >
 
 ## Struktura agents
 
-Agents se nacházejí v `agents/<agent-name>.md`. Každý agent obsahuje:
+Agents se nacházejí v `agents/<agent-name>.md`.
+
+### Schéma frontmatteru (povinné)
+
+```yaml
+---
+name: agent-name           # kebab-case, matches file name
+description: >
+  What this agent is an expert in and when Claude should delegate to it.
+  Include concrete trigger scenarios — Claude routes subagent work based on this.
+model: sonnet              # optional — tier alias only (fable/opus/sonnet/haiku), never a pinned version ID
+memory: project            # optional — persistent agent memory scope
+disallowedTools: Write, Edit  # optional — tools the agent must never use (e.g. read-only reviewers)
+isolation: worktree        # optional — run the agent in an isolated git worktree
+---
+```
+
+Plugin agenti NESMÍ deklarovat `permissionMode`, `hooks` ani `mcpServers` — tato pole jsou vyhrazena pro agenty na úrovni uživatele/projektu. Volitelná pole `memory`, `disallowedTools` a `isolation` povolena JSOU — používejte je uvážlivě (např. `disallowedTools: Write, Edit` udrží revizní agenty pouze pro čtení; `isolation: worktree` izoluje úklidové agenty).
+
+### Povinné sekce
+
+Pod frontmatterem každý agent obsahuje:
 
 1. **Definice role** — V čem je tento agent expertem
 2. **Závislosti na skills** — Které skills tento agent načítá (podle názvu)
@@ -77,36 +98,39 @@ Znalostní soubory v `knowledge/` NEJSOU skills. Jsou to referenční materiály
 - `breaking-changes.md` — Úskalí při migraci
 - `decisions/*.md` — ADR podle formátu šablony
 
-## Struktura commands
+## Struktura workflow skills (orchestrátory)
 
-Commands se nacházejí v `commands/<command-name>.md`. Každý command je lehký orchestrátor, který vyvolává skills a agents.
+Claude Code sloučil lomítkové příkazy do skills, takže kit už nemá adresář `commands/`. Workflow orchestrátory (např. `/verify`, `/scaffold`, `/tdd`) jsou skills jako každé jiné — nacházejí se v `skills/<name>/SKILL.md` a automaticky registrují `/name` — ale řídí se jinou strukturou těla než znalostní skills.
 
 ### Schéma frontmatteru (povinné)
 
 ```yaml
 ---
+name: workflow-name        # kebab-case, matches directory name; registers /workflow-name
 description: >
-  What this command does. Displayed in command listings.
+  What this workflow does and its trigger phrases.
+# Optional: disable-model-invocation: true — for explicit /name invocation only
 ---
 ```
 
 ### Povinné sekce
 
-1. **What** — Co command dělá
+1. **What** — Co workflow dělá
 2. **When** — Kdy ho použít (spouštěcí fráze)
 3. **How** — Krok za krokem postup vykonávání (vyvolává skills/agents)
 4. **Example** — Příklad výstupu nebo použití
-5. **Related** — Související commands
+5. **Related** — Související workflows
 
 ### Kvalitativní standardy
 
-- **Maximálně 200 řádků** — Commands jsou orchestrátory, ne encyklopedie
-- **Vyvolávejte, neimplementujte** — Commands odkazují na skills a agents pro vlastní logiku
-- **Jasné spouštěcí fráze** — Uživatelé by měli vědět, kdy po tomto commandu sáhnout
+- **Maximálně 200 řádků** — Orchestrátory nejsou encyklopedie (znalostní skills mají 400)
+- **Jedna dovednost na jednu starost** — Workflow skill nese svou metodiku přímo v sobě; nikdy nevytvářejte samostatné znalostní dvojče workflow (žádné páry `verify` + `verification-loop`). Dvojčata zdvojnásobují vždy načtenou plochu popisů a způsobují kolize směrování.
+- **Hluboký referenční materiál patří do `references/`** — Pokud metodika skutečně přesahuje rozpočet (např. šablony kódu pro jednotlivé architektury), umístěte ji do `skills/<name>/references/<topic>.md` a odkažte na ni ze SKILL.md. Reference se načítají jen na vyžádání — to je tokenově úsporný vzor postupného odkrývání.
+- **Jasné spouštěcí fráze** — Uživatelé by měli vědět, kdy po tomto workflow sáhnout. Při slučování skills musí přeživší popis absorbovat spouštěcí fráze pohlcené dovednosti.
 
 ## Struktura pravidel
 
-Pravidla se nacházejí v `rules/dotnet/<rule-name>.md`. Pravidla jsou vždy načtena do kontextu.
+Pravidla se nacházejí v `.claude/rules/<rule-name>.md`. Pravidla jsou vždy načtena do kontextu.
 
 ### Schéma frontmatteru (povinné)
 
@@ -127,14 +151,7 @@ description: >
 
 ## Roslyn MCP Server
 
-MCP server se nachází v `mcp/CWM.RoslynNavigator/`. Je to aplikace v .NET 10 využívající ModelContextProtocol SDK.
-
-### Sestavení
-
-```bash
-dotnet build mcp/CWM.RoslynNavigator/CWM.RoslynNavigator.slnx
-dotnet test mcp/CWM.RoslynNavigator/CWM.RoslynNavigator.slnx
-```
+Tento fork nevendoruje zdrojový kód MCP serveru. Server se instaluje jako globální dotnet tool `CWM.RoslynNavigator` a registruje přes `.mcp.json`; zdrojáky žijí v upstream repozitáři (`codewithmukesh/dotnet-claude-kit`, adresář `mcp/CWM.RoslynNavigator/`).
 
 ### Klíčová pravidla
 
@@ -192,10 +209,11 @@ Jak by měl Claude pracovat na tomto repozitáři (a na jakémkoli projektu pou�
 ## Pracovní postup pro přispívání
 
 1. Zkontrolujte specifikaci v `docs/dotnet-claude-kit-SPEC.md` pro celkovou vizi
-2. Dodržujte strukturu skill/agent/template/command/rule definovanou výše
+2. Dodržujte strukturu skill/agent/template/workflow/rule definovanou výše
 3. Před commitem spusťte `dotnet format --verify-no-changes`
-4. Ujistěte se, že soubory skills mají pod 400 řádků, commands pod 200, pravidla pod 100
+4. Ujistěte se, že znalostní skills mají pod 400 řádků, workflow/orchestrátorové skills pod 200, pravidla pod 100
 5. Každý nový vzor potřebuje porovnání BAD/GOOD kódu v Anti-patterns
-6. Ujistěte se, že všechny křížové odkazy (commands → skills, agents → skills) vedou na existující soubory
-7. Nové commands musí mít YAML frontmatter s `description`
+6. Ujistěte se, že všechny křížové odkazy (skills → skills, agents → skills) vedou na existující soubory
+7. Všechny orchestrátory jsou skills — nikdy nevytvářejte adresář `commands/`; workflow skills potřebují frontmatter s `name` + `description`
 8. Nová pravidla musí mít `alwaysApply: true` ve frontmatteru
+9. Agenti musí mít YAML frontmatter s `name` a `description` (včetně spouštěcích scénářů); odkazy na modely používají pouze aliasy úrovní
