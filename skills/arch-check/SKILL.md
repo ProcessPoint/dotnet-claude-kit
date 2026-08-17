@@ -43,7 +43,7 @@ report. The four supported baselines and their rules:
 | Architecture | Rules checked |
 |---|---|
 | Vertical Slice | Features don't reference sibling features; shared code only via explicitly shared folders/projects |
-| Clean Architecture | Domain → nothing; Application → Domain only; Infrastructure → Application; Api → Application (never Api → Infrastructure types, wiring only) |
+| Clean Architecture | Domain → nothing; Application → Domain only; Infrastructure → Application; `Persistence.[Provider]` → Infrastructure (provider packages permitted here and nowhere else); Api → Application (never Api → Infrastructure types, wiring only) |
 | DDD + Clean | Clean rules + aggregates referenced only via roots; domain events for cross-aggregate effects |
 | Modular Monolith | No project references between modules except `*.Contracts`; cross-module calls via integration events or contracts |
 

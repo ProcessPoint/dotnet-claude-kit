@@ -258,7 +258,7 @@ Konvence na úrovni projektu, které se po načtení aplikují na každou intera
 | Pravidlo | Vynucuje |
 |----------|----------|
 | [coding-style](.claude/rules/coding-style.md) | Konvence C# 14, file-scoped namespaces, primární konstruktory, sealed, records |
-| [architecture](.claude/rules/architecture.md) | Ptát se před doporučením, žádný repository nad EF, feature složky, směr závislostí |
+| [architecture](.claude/rules/architecture.md) | Ptát se před doporučením, žádný repository nad EF, feature složky, směr závislostí, číslované solution folders, Persistence projekt na databázový engine |
 | [security](.claude/rules/security.md) | Žádná natvrdo zapsaná tajemství, parametrizované dotazy, explicitní autorizace, HTTPS |
 | [testing](.claude/rules/testing.md) | Integrace na prvním místě, WebApplicationFactory + Testcontainers, AAA vzor |
 | [performance](.claude/rules/performance.md) | Propagace CancellationToken, TimeProvider, IHttpClientFactory, HybridCache |

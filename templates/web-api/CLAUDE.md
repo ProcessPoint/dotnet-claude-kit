@@ -49,11 +49,21 @@ src/
 
 | Solution Folder      | Projects                          |
 |----------------------|-----------------------------------|
-| `1. Core`            | `[ProjectName].Domain`            |
+| `1. Domain`          | `[ProjectName].Domain`            |
 | `2. Application`     | `[ProjectName].Application`       |
 | `3. Infrastructure`  | `[ProjectName].Infrastructure`    |
-| `4. API`             | `[ProjectName].Api`               |
-| `5. UI`              | *(only if project includes a UI)* |
+| `4. Api`             | `[ProjectName].Api`               |
+| `5. Web`             | *(only if the solution has a UI)* |
+
+Multi-database solutions add one `[ProjectName].Persistence.[Provider]` project
+per engine (SqlServer, Sqlite, …) inside `3. Infrastructure`. `5. Web` holds the
+Blazor/frontend host. Tests keep their `tests/` placement, outside the numbered
+scheme.
+
+```bash
+dotnet sln [ProjectName].slnx add src/[ProjectName].Domain/[ProjectName].Domain.csproj \
+  --solution-folder "1. Domain"
+```
 
 ### Option C: DDD + Clean Architecture (best for complex domains)
 
@@ -65,15 +75,7 @@ src/
   [ProjectName].Api/            # Thin endpoints
 ```
 
-**Solution Folders** — organize .slnx with numbered folders to reflect dependency direction:
-
-| Solution Folder      | Projects                          |
-|----------------------|-----------------------------------|
-| `1. Core`            | `[ProjectName].Domain`            |
-| `2. Application`     | `[ProjectName].Application`       |
-| `3. Infrastructure`  | `[ProjectName].Infrastructure`    |
-| `4. API`             | `[ProjectName].Api`               |
-| `5. UI`              | *(only if project includes a UI)* |
+**Solution Folders** — same numbered scheme as Option B (`1. Domain` … `5. Web`).
 
 ### Tests
 

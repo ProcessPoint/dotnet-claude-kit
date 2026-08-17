@@ -50,6 +50,8 @@ Analyze the current directory to determine if this is an existing or greenfield 
     - dotnet new webapi / worker / classlib as appropriate
     - Set up Directory.Build.props with .NET 10 defaults
     - Create src/ and tests/ folder structure
+    - CA/DDD: add each project with --solution-folder "1. Domain" … "5. Web"
+      (layout + multi-provider persistence: project-structure references/solution-layout.md)
 ```
 
 ### Step 2: Architecture Questionnaire

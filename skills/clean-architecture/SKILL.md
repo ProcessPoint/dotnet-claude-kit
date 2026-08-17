@@ -73,6 +73,15 @@ src/
     Program.cs
 ```
 
+The `.slnx` groups these into numbered solution folders — `1. Domain`,
+`2. Application`, `3. Infrastructure`, `4. Api`, and `5. Web` for a Blazor host.
+
+Solutions targeting more than one database engine move `Migrations/` and the
+provider package out of `MyApp.Infrastructure` into one
+`MyApp.Persistence.[Provider]` project per engine, leaving the DbContext and
+configurations provider-agnostic. Layout and migration commands:
+`project-structure` → `references/solution-layout.md`.
+
 ### DbContext Abstraction (Preferred Over Repository)
 
 Define a minimal interface in Application; implement in Infrastructure:
