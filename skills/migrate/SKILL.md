@@ -74,6 +74,11 @@ dotnet ef migrations add AddOrderShippingAddress --project <Infra> --startup-pro
 dotnet ef migrations add Order
 ```
 
+If the solution has per-engine `Persistence.[Provider]` projects, repeat Step 3
+for every provider with the same migration name, passing
+`-- --Database:Provider=<Provider>`. Stopping after one provider leaves the
+engines out of sync — see `project-structure` → `references/solution-layout.md`.
+
 **Step 4: Review generated SQL**
 
 `database update` has no dry-run flag — preview by generating an idempotent

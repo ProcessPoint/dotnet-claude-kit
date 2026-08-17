@@ -10,6 +10,7 @@ Claude works:
 
 | Script | Event | Purpose |
 |---|---|---|
+| `session-start-rules.sh` | SessionStart (startup\|clear\|compact) | In .NET projects, injects a pointer to the kit's 10 rule files — replaces copying them into every project. Silent elsewhere |
 | `pre-bash-guard.sh` | PreToolUse (Bash) | Blocks destructive commands (force push, `git reset --hard`, unsafe `rm -rf`) |
 | `post-edit-format.sh` | PostToolUse (Edit\|Write) | Runs `dotnet format` on edited `.cs` files |
 | `post-scaffold-restore.sh` | PostToolUse (Edit\|Write) | Runs `dotnet restore` after `.csproj` changes |

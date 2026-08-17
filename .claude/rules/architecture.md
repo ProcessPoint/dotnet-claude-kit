@@ -66,6 +66,8 @@ Features/                     Controllers/
 ```
 
 - **Dependency direction is inward.** Domain depends on nothing. Application depends on Domain. Infrastructure depends on Application. Presentation depends on Application. Never reverse these arrows.
+- **Layered solutions use numbered solution folders.** `1. Domain`, `2. Application`, `3. Infrastructure`, `4. Api`, `5. Web` (UI host, optional). The numbering makes dependency direction readable in Solution Explorer instead of requiring a project-reference audit.
+- **One `Persistence.[Provider]` project per database engine.** EF Core cannot hold two providers' migrations in one assembly. Keep the DbContext and its configurations provider-agnostic in `Infrastructure`; provider packages and `Migrations/` live only in the per-engine project.
 - **Module boundaries enforced through project references.** If two modules should not couple, they must not have a project reference. Use integration events or a shared contracts project for cross-module communication.
 
 ## Shared Kernel

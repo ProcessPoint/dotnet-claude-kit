@@ -90,7 +90,7 @@ Nástroj přidává **akční vrstvu** nad znalostní vrstvu — Claude nejen zn
 
 ### Instalace pluginu (doporučeno)
 
-Nainstalujte jako Claude Code plugin — všech 48 skills (včetně 16 slash-command workflow), 10 agentů, hooky a MCP konfigurace se aktivují globálně. 10 pravidel je součástí tohoto repa — zkopírujte je do `.claude/rules/` svého projektu:
+Nainstalujte jako Claude Code plugin — všech 48 skills (včetně 16 slash-command workflow), 10 agentů, 10 pravidel, hooky a MCP konfigurace se aktivují globálně. Nic se nikam nekopíruje:
 
 ```bash
 # V terminálu — nainstalovat Roslyn MCP server
@@ -138,7 +138,7 @@ Nahradit `[ProjectName]`, aktualizovat tech stack, vybrat architekturu.
 
 </details>
 
-Po spuštění Claude Code — 48 skills, 10 agentů a 20 MCP nástrojů se aktivuje automaticky. Zkopírujte 10 pravidel do `.claude/rules/` svého projektu, aby byla vždy načtená.
+Po spuštění Claude Code — 48 skills, 10 agentů a 20 MCP nástrojů se aktivuje automaticky. V .NET projektu navíc `SessionStart` hook sám zpřístupní 10 pravidel; kopírovat je nikam nemusíte.
 
 To je vše. Claude nyní píše .NET kód tak, jak by to dělal zkušený .NET inženýr.
 
@@ -253,12 +253,14 @@ Operace s instinkty (status, export, import) jsou režimy dovednosti [instinct-s
 
 ## Pravidla (10)
 
-Konvence na úrovni projektu, které se po načtení aplikují na každou interakci. Pravidla jsou součástí tohoto repa (a šablon) — zkopírujte je do `.claude/rules/` svého projektu, aby byla vždy načtená.
+Konvence, které se aplikují na každou interakci. Plugin nemůže pravidla načíst přímo — `CLAUDE.md` v kořeni pluginu se jako kontext projektu nečte a `plugin.json` pro ně pole nemá. Kit to řeší hookem `session-start-rules.sh`: v .NET projektu vypíše na začátku session ukazatel na pravidla i jejich cestu, jinde mlčí. Žádné kopírování.
+
+Pokud pravidla chcete verzovaná ve svém repu (aby je měli i kolegové bez pluginu), zkopírujte je do `.claude/rules/` — Claude Code je odtud načte vždy.
 
 | Pravidlo | Vynucuje |
 |----------|----------|
 | [coding-style](.claude/rules/coding-style.md) | Konvence C# 14, file-scoped namespaces, primární konstruktory, sealed, records |
-| [architecture](.claude/rules/architecture.md) | Ptát se před doporučením, žádný repository nad EF, feature složky, směr závislostí |
+| [architecture](.claude/rules/architecture.md) | Ptát se před doporučením, žádný repository nad EF, feature složky, směr závislostí, číslované solution folders, Persistence projekt na databázový engine |
 | [security](.claude/rules/security.md) | Žádná natvrdo zapsaná tajemství, parametrizované dotazy, explicitní autorizace, HTTPS |
 | [testing](.claude/rules/testing.md) | Integrace na prvním místě, WebApplicationFactory + Testcontainers, AAA vzor |
 | [performance](.claude/rules/performance.md) | Propagace CancellationToken, TimeProvider, IHttpClientFactory, HybridCache |

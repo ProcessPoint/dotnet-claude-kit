@@ -213,6 +213,19 @@ dotnet ef database update --project src/MyApp.Infrastructure --startup-project s
 dotnet ef migrations script --idempotent --output migrations.sql
 ```
 
+When the solution has a `MyApp.Persistence.[Provider]` project per database
+engine, `--project` points at that provider's project instead, and every model
+change is generated once per provider — a change landing in only one provider's
+`Migrations/` folder means the engines have drifted:
+
+```bash
+dotnet ef migrations add AddOrderIndex \
+  --project src/MyApp.Persistence.SqlServer --startup-project src/MyApp.Api \
+  -- --Database:Provider=SqlServer
+```
+
+See `project-structure` → `references/solution-layout.md` for the full setup.
+
 ### Global Query Filters
 
 ```csharp

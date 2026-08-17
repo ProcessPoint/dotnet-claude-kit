@@ -141,6 +141,29 @@ MyApp/
 </Solution>
 ```
 
+### Layered Solution Folders (Clean Architecture / DDD)
+
+Layered solutions replace the flat `/src/` folder with numbered folders that
+mirror the dependency direction, so Solution Explorer shows which way the
+arrows point:
+
+| Solution Folder | Projects |
+|---|---|
+| `1. Domain` | `MyApp.Domain` |
+| `2. Application` | `MyApp.Application` |
+| `3. Infrastructure` | `MyApp.Infrastructure`, `MyApp.Persistence.*` |
+| `4. Api` | `MyApp.Api` |
+| `5. Web` | `MyApp.Web` (Blazor/frontend host, optional) |
+
+```bash
+dotnet sln MyApp.slnx add src/MyApp.Domain/MyApp.Domain.csproj --solution-folder "1. Domain"
+```
+
+Solutions supporting more than one database engine add a
+`MyApp.Persistence.[Provider]` project per engine under `3. Infrastructure`,
+keeping `MyApp.Infrastructure` provider-agnostic. Full layout, DI registration,
+package split, and per-provider migrations: `references/solution-layout.md`.
+
 ### Naming Conventions
 
 | Element | Convention | Example |
